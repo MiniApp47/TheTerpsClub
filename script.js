@@ -83,6 +83,77 @@ document.addEventListener("DOMContentLoaded", function () {
           badgeText: '1 produit',
           products: [
             {
+              id: 'Fresh Frozen 🧊',
+              name: 'Fresh Frozen 🧊',
+              farm: 'LA SOURCE FARMS 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLSF.png',
+              videos: ['VideoLSF.mov','VideoLSF2.mov','VideoLSF3.mov','VideoLSF4.mov','VideoLSF5.mov'],
+              description: 'Strain Disponible : \n TangieBert 🍊 \n Tangerine Power 🍊🥊 \n Lemonchelle 🍋‍🟩🍋 \n 26mm x 24K 🏆 \n Fruity Flambes 🍇🍓🍌 \n Sugar Candy 🍭 \n Candy Lime 🍭🍋‍🟩 \n\n Full Saveur 🍇🍓🍌🥊 Farm Connu Produit De Qualité ✅ Good Price Odeur Goût Texturé Puissant Fort En THC 🏆🔞🥇🧊  Quantité Dispo J’arrange Si Plus 🏆🏆🏆',
+              tarifs: [
+                { weight: '5g', price: 60.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 230.00 },
+                { weight: '50g', price: 370.00 },
+                { weight: '100g', price: 650.00 },
+                            ]
+            },
+            {
+              id: 'Essence De Fruit 🍌🍓⛽️',
+              name: 'Essence De Fruit 🍌🍓⛽️',
+              farm: 'HARAM BOYZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductES.png',
+              video: 'VideoES.mp4',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort En THC 🌡️ Real Frozen Premium🧊⭐️ Odeur De Zinzin Terps De Zinzin 💫💫💫💫Qualité USA 🇺🇸 ⭐️⭐️⭐️ NE PAS CONFONDRE AVEC FROZEN NORMAL ⚠️',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 320.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 950.00 },
+                            ]
+            },
+            {
+              id: 'Arc En Sucre 🌈',
+              name: 'Arc En Sucre 🌈',
+              farm: 'HARAM BOYZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductAC.png',
+              video: 'VideoAC.mp4',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort En THC 🌡️ Real Frozen Premium🧊⭐️ Odeur De Zinzin Terps De Zinzin 💫💫💫💫Qualité USA 🇺🇸 ⭐️⭐️⭐️ NE PAS CONFONDRE AVEC FROZEN NORMAL ⚠️',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 320.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 950.00 },
+                            ]
+            },
+            {
+              id: 'Pink Certz 🍦🍭',
+              name: 'Pink Certz 🍦🍭',
+              farm: 'HARAM BOYZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductPC.png',
+              video: 'VideoPC.mp4',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort En THC 🌡️ Real Frozen Premium🧊⭐️ Odeur De Zinzin Terps De Zinzin 💫💫💫💫Qualité USA 🇺🇸 ⭐️⭐️⭐️ NE PAS CONFONDRE AVEC FROZEN NORMAL ⚠️',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 320.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 950.00 },
+                            ]
+            },
+            {
               id: 'Cerise Noire 🍒🔞',
               name: 'Cerise Noire 🍒🔞',
               farm: 'PACO FARMZ 🇲🇦',
@@ -217,7 +288,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '50g', price: 450.00 },
               ]
             }, */
-             {
+            /*  {
               id: 'ICC x Runtz 🍦🍭',
               name: 'ICC x Runtz 🍦🍭',
               farm: 'SECRET FARMERZ 🔮',
@@ -232,7 +303,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '25g', price: 270.00 },
                 { weight: '50g', price: 450.00 },
               ]
-            },
+            }, */
             /*  {
               id: 'Yellow Melon',
               name: 'Yellow Melon',
@@ -475,7 +546,7 @@ document.addEventListener("DOMContentLoaded", function () {
           image: '',
           badgeText: '2 produits',
           products: [
-            {
+           /*  {
               id: 'Runtz',
               name: 'Runtz 🍭',
               farm: 'HASH FORCE ONE 🇺🇸 ',
@@ -491,7 +562,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '50g', price: 650.00 },
                 { weight: '100g', price: 1200.00 },
               ]
-            },
+            }, */
               ]
         },
          {
