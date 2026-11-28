@@ -82,7 +82,24 @@ document.addEventListener("DOMContentLoaded", function () {
           image: '',
           badgeText: '1 produit',
           products: [
-            {
+             {
+              id: 'Frozen Sift ⚡️',
+              name: 'Frozen Sift ⚡️',
+              farm: 'HARAM BOYZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLS.png',
+              videos: ['VideoLS.mp4','VideoLS2.mp4','VideoLS3.mp4','VideoLS4.mp4'],
+              description: 'Strain Disponible : \n Mandarina 🍊⛽️ \n Key Lime Pie 🍋‍🟩🥤 \n Forbidden Fruit 🍓🍉 \n Yellow Melon 🍈 \n Smash OG 💦⛽️ \n Tropi Lime 🍋‍🟩🏝️  \n\n Produit De Fou 😜 Qualité De Malade 💦🧊⛽️ Full Terps 🇺🇸 Gaz&Fruit ⛔️⛽️🍓🍊🍋‍🟩🍅🍑 Conservation D’expert Vous Savez Déjà 😘😘',
+              tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 280.00 },
+                { weight: '50g', price: 380.00 },
+                { weight: '100g', price: 700.00 },
+                            ]
+            },
+           /*  {
               id: 'Fresh Frozen 🧊',
               name: 'Fresh Frozen 🧊',
               farm: 'LA SOURCE FARMS 🇲🇦',
@@ -98,7 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '50g', price: 370.00 },
                 { weight: '100g', price: 650.00 },
                             ]
-            },
+            }, */
             {
               id: 'Essence De Fruit 🍌🍓⛽️',
               name: 'Essence De Fruit 🍌🍓⛽️',
