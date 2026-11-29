@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", function () {
           image: '',
           badgeText: '1 produit',
           products: [
-             {
+            /*  {
               id: 'Frozen Sift ⚡️',
               name: 'Frozen Sift ⚡️',
               farm: 'HARAM BOYZ 🇲🇦',
@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '50g', price: 380.00 },
                 { weight: '100g', price: 700.00 },
                             ]
-            },
+            }, */
            /*  {
               id: 'Fresh Frozen 🧊',
               name: 'Fresh Frozen 🧊',
@@ -206,7 +206,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '100g', price: 900.00 },
                             ]
             },
-            {
+           /*  {
               id: 'Lem Mandarina 🍋🍊',
               name: 'Lem Mandarina 🍋🍊',
               farm: 'PACO FARMZ 🇲🇦',
@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '50g', price: 500.00 },
                 { weight: '100g', price: 900.00 },
                             ]
-            },
+            }, */
             /*  {
               id: 'Fresh Frozen Premium 🧊',
               name: 'Fresh Frozen Premium 🧊',
@@ -429,7 +429,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '100g', price: 900.00 },
                             ]
             }, */
-             {
+          /*    {
               id: 'Jardin Fruit 🍑🍇🍒🍋',
               name: 'Jardin Fruit 🍑🍇🍒🍋',
               farm: 'PACO FARMZ 🇲🇦',
@@ -446,7 +446,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '50g', price: 500.00 },
                 { weight: '100g', price: 900.00 },
                             ]
-            },
+            }, */
             /*  {
               id: 'AnaZookies 🍍🍪',
               name: 'AnaZookies 🍍🍪',
@@ -588,7 +588,7 @@ document.addEventListener("DOMContentLoaded", function () {
           image: '',
           badgeText: '1 produit',
           products: [
-            {
+           /*  {
               id: 'Watermelon x Zkitllez 🍉',
               name: 'Watermelon x Zkitllez 🍉',
               farm: 'TERPS FARM 🇲🇦',
@@ -604,7 +604,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '25g', price: 300.00 },
                 { weight: '50g', price: 500.00 },
               ]
-            },
+            }, */
             {
               id: 'Cherry Banana 🍒🍌',
               name: 'Cherry Banana 🍒🍌',
@@ -640,7 +640,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '100g', price: 950.00 },
               ]
             }, */
-            {
+           /*  {
               id: 'Peach Tsunami 🍑🌊',
               name: 'Peach Tsunami 🍑🌊',
               farm: 'SECRET FARMERZ 🔮',
@@ -654,7 +654,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { weight: '10g', price: 160.00 },
                 { weight: '25g', price: 350.00 },
               ]
-            },
+            }, */
             /* {
               id: 'FRANCIACORTA 🍷⛽️',
               name: 'FRANCIACORTA 🍷⛽️',
