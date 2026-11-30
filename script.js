@@ -82,6 +82,42 @@ document.addEventListener("DOMContentLoaded", function () {
           image: '',
           badgeText: '1 produit',
           products: [
+             {
+              id: 'Melon Guava x Peach Splash 🥭🍈🍑💦',
+              name: 'Melon Guava x Peach Splash 🥭🍈🍑💦',
+              farm: 'VVS TANGER 2027 🇲🇦💎',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductMG.png',
+              video: 'VideoMG.mov',
+              description: 'By Nugs420 & Nine Weeks 🌍👨🏽‍⚕️ \n 2 Strain De Fou Full Terps 💨💨🍑🥭💦🍈 Pas Besoin De Présenter La Farm VVS 💎💎',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 1000.00 },
+                            ]
+            },
+             {
+              id: 'TangieBerto 🍊',
+              name: 'TangieBerto 🍊',
+              farm: 'VVS TANGER 2027 🇲🇦💎',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductTB.png',
+              video: 'VideoTB.mov',
+              description: 'By Nugs420 & Nine Weeks 🌍👨🏽‍⚕️ \n 2 Strain De Fou Full Terps 💨💨🍑🥭💦🍈 Pas Besoin De Présenter La Farm VVS 💎💎',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 1000.00 },
+                            ]
+            },
             /*  {
               id: 'Frozen Sift ⚡️',
               name: 'Frozen Sift ⚡️',
