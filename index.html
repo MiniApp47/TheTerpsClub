@@ -561,9 +561,50 @@
   #review-send-status.ok { color: var(--success); }
   #review-send-status.err { color: #ffa694; }
 
+  /* Vérification humaine : écran autonome, responsive et bloquant. */
+  body.human-locked { overflow: hidden; }
+  body.human-locked > :not(#human-gate):not(#page-loader):not(script) { visibility: hidden !important; }
+  #human-gate[hidden], #human-gate [hidden] { display: none !important; }
+  #human-gate { position:fixed; inset:0; z-index:1900; overflow:auto; display:flex; align-items:flex-start; justify-content:center; padding:max(16px, env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom)); background:radial-gradient(ellipse at 50% 0%,#59202d,#100b0e 68%); }
+  .human-card { width:min(100%,390px); margin:auto; padding:19px; border:1px solid var(--border-strong); border-radius:28px; background:linear-gradient(145deg,#2c1820,#130d11); box-shadow:0 20px 70px #080507; text-align:center; }
+  .human-icon { display:grid; place-items:center; width:48px; height:48px; margin:0 auto 10px; border-radius:16px; background:linear-gradient(135deg,var(--primary),var(--primary-2)); box-shadow:0 8px 26px #cd2a4755; font-size:25px; }
+  .human-eyebrow { font-size:10px; font-weight:900; letter-spacing:2px; color:var(--primary-2); }
+  #human-gate h1 { font-size:22px; margin:7px 0 8px; line-height:1.15; }
+  .human-progress { height:5px; background:#ffffff18; border-radius:20px; overflow:hidden; margin:13px 0; }
+  #human-progress { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--primary),var(--primary-2)); transition:width .25s; }
+  #human-question { font-size:16px; font-weight:800; margin:12px 0; }
+  #human-image { width:min(100%,310px); display:block; margin:0 auto; border-radius:18px; border:1px solid #fff3; }
+  #human-answers { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:13px 0; }
+  #human-gate button { font:inherit; cursor:pointer; color:white; border:1px solid #ffffff24; border-radius:12px; background:#ffffff0b; }
+  #human-answers button { height:43px; font-weight:900; background:linear-gradient(140deg,#a32942,#d55c4c); }
+  #human-gate button:active { transform:scale(.94); }
+  #human-gate button:disabled { opacity:.45; cursor:wait; }
+  #human-status { min-height:32px; font-size:12px; line-height:1.45; color:var(--text-muted); margin:9px 0; }
+  #human-status.error { color:#ffb1ad; }
+  .human-actions { display:flex; gap:8px; }
+  .human-actions button { flex:1; padding:11px 6px; font-size:12px !important; font-weight:700 !important; }
+  .human-success .human-icon { background:#227d55; }
+  .human-foot { font-size:10px; color:var(--text-soft); margin:14px 0 0; letter-spacing:.3px; }
+  @media(max-width:350px) { .human-card { padding:13px; } #human-answers { gap:3px; } }
+
  </style>
 </head>
-<body>
+<body class="human-locked">
+ <section id="human-gate" role="dialog" aria-modal="true" aria-labelledby="human-title">
+  <div class="human-card">
+   <div class="human-icon" aria-hidden="true">🛡️</div>
+   <div class="human-eyebrow" id="human-step">DÉFI 1 / 2</div>
+   <h1 id="human-title">Vérification humaine</h1>
+   <div class="human-progress" aria-hidden="true"><span id="human-progress"></span></div>
+   <div id="human-question">Préparation du défi…</div>
+   <img id="human-image" alt="Grille de seize fruits à compter" hidden>
+   <div id="human-answers"></div>
+   <p id="human-status" role="status" aria-live="polite">Connexion sécurisée…</p>
+   <div class="human-actions"><button id="human-refresh" type="button">↻ Nouveau défi</button><button id="human-close" type="button">Retour au bot</button></div>
+   <p class="human-foot">Vérification en deux étapes • 3 minutes par grille</p>
+  </div>
+ </section>
+
  <div id="page-loader" class="active">
   <div class="loader-card">
    <img src="Logo1.jpg" class="loader-logo" alt="Monkey.D">
@@ -813,7 +854,12 @@
   <div class="nav-item-float nav-btn" data-target="page-profile"><svg width="21" height="21"><use href="#ic-user"/></svg><span class="nav-text">VIP</span></div>
  </div>
 
- <script>window.REVIEW_API_BASE = window.REVIEW_API_BASE || "";</script>
- <script src="script.js"></script>
+ <script>
+  window.REVIEW_API_BASE = window.REVIEW_API_BASE || "";
+  // Si GitHub Pages : renseigner ici l’URL HTTPS de ton API Flask, sans / final.
+  // Si la mini-app est servie par Flask lui-même : laisser vide.
+  window.CAPTCHA_API_BASE = window.CAPTCHA_API_BASE || "";
+ </script>
+ <script src="script.js?v=captcha-1"></script>
 </body>
 </html>
