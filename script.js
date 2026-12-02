@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", async function () {
+document.addEventListener("DOMContentLoaded", function () {
  const tg = window.Telegram?.WebApp || {
   ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {},
   HapticFeedback: { impactOccurred() {}, selectionChanged() {}, notificationOccurred() {} },
@@ -10,103 +10,1145 @@ document.addEventListener("DOMContentLoaded", async function () {
  try { tg.setHeaderColor("#cd2a47"); tg.setBackgroundColor("#100b0e"); } catch(e) {}
 
  const loader = document.getElementById("page-loader");
- setTimeout(() => loader?.classList.add("hide"), 1250);
-  // Deux grilles indépendantes, générées et vérifiées par Flask.
-  const gate = document.getElementById('human-gate');
-  const gateStatus = document.getElementById('human-status');
-  const gateImage = document.getElementById('human-image');
-  const gateQuestion = document.getElementById('human-question');
-  const gateAnswers = document.getElementById('human-answers');
-  const gateRefresh = document.getElementById('human-refresh');
-  const gateClose = document.getElementById('human-close');
-  const gateStep = document.getElementById('human-step');
-  const gateProgress = document.getElementById('human-progress');
-  const apiBase = String(window.CAPTCHA_API_BASE || window.REVIEW_API_BASE || '').replace(/\/$/, '');
-  let currentChallenge = null;
-  let busy = false;
-  const setStatus = (message, error=false) => { gateStatus.textContent = message; gateStatus.classList.toggle('error', error); };
-  const setBusy = (value) => {
-   busy = value; gateRefresh.disabled = value;
-   gateAnswers.querySelectorAll('button').forEach(button => button.disabled = value);
-  };
-  const clearChallenge = () => {
-   currentChallenge = null; gateImage.hidden = true; gateImage.removeAttribute('src'); gateAnswers.replaceChildren();
-  };
-  async function captchaRequest(path, payload={}) {
-   const initData = window.Telegram?.WebApp?.initData;
-   if (!initData) throw new Error('Ouvre cette mini-app depuis le bot Telegram.');
-   if (!apiBase && location.hostname.endsWith('github.io')) throw new Error('API de vérification non configurée. Contacte l’administrateur.');
-   if (apiBase && !/^https:\/\//i.test(apiBase)) throw new Error('L’API de vérification doit utiliser HTTPS.');
-   const controller = new AbortController();
-   const timeout = setTimeout(() => controller.abort(), 12000);
-   try {
-    const response = await fetch(apiBase + '/api/captcha/' + path, {
-     method:'POST', headers:{'Content-Type':'application/json'}, cache:'no-store', signal:controller.signal,
-     body:JSON.stringify({init_data:initData, ...payload})
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || 'Serveur de vérification indisponible. Réessaie.');
-    return data;
-   } finally { clearTimeout(timeout); }
-  }
-  function displayChallenge(data) {
-   if (!data.challenge_id || !data.image || ![1,2].includes(data.step)) throw new Error('Défi invalide. Réessaie.');
-   currentChallenge = data.challenge_id;
-   gateStep.textContent = `DÉFI ${data.step} / 2`;
-   gateProgress.style.width = `${data.step*50}%`;
-   gateQuestion.textContent = data.question;
-   gateImage.src = data.image;
-   gateImage.hidden = false;
-   gateAnswers.replaceChildren();
-   for (let n=2; n<=7; n++) {
-    const button = document.createElement('button');
-    button.type = 'button'; button.textContent = String(n);
-    button.addEventListener('click', () => verifyChallenge(n));
-    gateAnswers.append(button);
-   }
-   setStatus('Observe la grille et sélectionne le bon nombre.');
-  }
-  function readableError(error) {
-   return error.name === 'AbortError' || error instanceof TypeError ? 'Connexion au serveur impossible. Réessaie.' : error.message;
-  }
-  async function loadChallenge() {
-   if (busy) return;
-   setBusy(true); clearChallenge();
-   gateStep.textContent = 'DÉFI 1 / 2'; gateProgress.style.width = '0%';
-   gateQuestion.textContent = 'Préparation du défi…'; setStatus('Connexion sécurisée…');
-   try { displayChallenge(await captchaRequest('challenge')); }
-   catch(error) { gateQuestion.textContent = 'Vérification nécessaire'; setStatus(readableError(error),true); }
-   finally { setBusy(false); }
-  }
-  let resolveHuman;
-  const humanReady = new Promise(resolve => { resolveHuman = resolve; });
-  async function verifyChallenge(answer) {
-   if (busy || !currentChallenge) return;
-   setBusy(true); setStatus('Vérification de ta réponse…');
-   try {
-    const data = await captchaRequest('verify', {challenge_id:currentChallenge, answer});
-    if (data.verified === true) {
-     clearChallenge(); gateQuestion.textContent = 'Vérification réussie !'; gateStep.textContent = 'ACCÈS VALIDÉ';
-     gateProgress.style.width = '100%'; setStatus('Bienvenue !');
-     gate.classList.add('human-success'); gateRefresh.hidden = true; gateClose.hidden = true;
-     try { tg.HapticFeedback?.notificationOccurred('success'); } catch(e) {}
-     setTimeout(() => { gate.hidden = true; document.body.classList.remove('human-locked'); resolveHuman(); }, 600);
-    } else { displayChallenge(data); }
-   } catch(error) {
-    clearChallenge(); gateQuestion.textContent = 'Nouveau défi nécessaire'; setStatus(readableError(error),true);
-    try { tg.HapticFeedback?.notificationOccurred('error'); } catch(e) {}
-   } finally { setBusy(false); }
-  }
-  gateRefresh.addEventListener('click',loadChallenge);
-  gateClose.addEventListener('click', () => { if (window.Telegram?.WebApp?.close) window.Telegram.WebApp.close(); });
-  loadChallenge();
-  await humanReady;
-
+ setTimeout(() => { loader?.classList.add("hide"); if (tg.initData) openHumanCheck(); }, 1250);
 
  const appData = [
+
+  {
+      id: 'WEED',
+      name: ' 🪴 Weed 🪴',
+      farm: '',
+      type: 'Weed',
+      quality: ' 🪴 Weed 🪴',
+      image: 'CategWeed.png',
+      directToProducts: true,
+      farms: [
+        {
+          id: 'CALI_USA',
+          name: 'CALI TOP SHELF 🇺🇸',
+          image: '',
+          badgeText: '1 produit',
+          products: [
+           /*  {
+              id: 'Hawaian Runtz 🍇🍭',
+              name: 'Hawaian Runtz 🍇🍭',
+              farm: 'CALI NL TOP SHELF 🇺🇸',
+              promoEligible: false,
+              type: '🪴 Weed 🪴',
+              image: 'ProductHR.png',
+              video: 'VideoHR.mp4',
+              description: 'Goût Saveurs Gazy Fruit Puissant 🥭⛽️ Qualité Top Shelf 🌈 Odeur De Fou Bien Compacte 🏆🤠',
+              tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 130.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 400.00 },
+                { weight: '100g', price: 750.00 }
+              ]
+            } */
+            /* {
+              id: 'Peach Oz',
+              name: 'Peach Oz 🍑',
+              farm: 'CALI NL TOP SHELF 🇺🇸🇳🇱',
+              promoEligible: false,
+              type: '🪴 Weed 🪴',
+              image: 'ProductPZZ.png',
+              video: 'VideoPZZ.mp4',
+              description: 'Déjà Victime De Son Succès 🌈💥 Cali Hollandaise 🇳🇱 Du Vrai Crack 💨 Goût Incroyable 🇺🇸🍑🍓 Bien Compacte ☄️ La Fusée 🚀',
+              tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 130.00 },
+                { weight: '25g', price: 250.00 },
+                { weight: '50g', price: 400.00 },
+                { weight: '100g', price: 750.00 }
+              ]
+            } */
+          ]
+        }
+      ]
+    },
+    // --- Catégorie 1: HASH ---
+    {
+      id: 'HASH',
+      name: '⭐️ Hash ⭐️',
+      farm: '',
+      type: 'Hash',
+      quality: ' ⭐️ Hash ⭐️',
+      image: 'CategHash.png',
+      directToProducts: false,
+      farms: [
+        {
+          id: 'FROZEN',
+          name: 'FRESH FROZEN 🧊',
+          image: '',
+          badgeText: '1 produit',
+          products: [
+             {
+              id: 'Melon Guava x Peach Splash 🥭🍈🍑💦',
+              name: 'Melon Guava x Peach Splash 🥭🍈🍑💦',
+              farm: 'VVS TANGER 2027 🇲🇦💎',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductMG.png',
+              video: 'VideoMG.mov',
+              description: 'By Nugs420 & Nine Weeks 🌍👨🏽‍⚕️ \n 2 Strain De Fou Full Terps 💨💨🍑🥭💦🍈 Pas Besoin De Présenter La Farm VVS 💎💎',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 1000.00 },
+                            ]
+            },
+             {
+              id: 'TangieBerto 🍊',
+              name: 'TangieBerto 🍊',
+              farm: 'VVS TANGER 2027 🇲🇦💎',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductTB.png',
+              video: 'VideoTB.mov',
+              description: 'By Nugs420 & Nine Weeks 🌍👨🏽‍⚕️ \n 2 Strain De Fou Full Terps 💨💨🍑🥭💦🍈 Pas Besoin De Présenter La Farm VVS 💎💎',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 1000.00 },
+                            ]
+            },
+            /*  {
+              id: 'Frozen Sift ⚡️',
+              name: 'Frozen Sift ⚡️',
+              farm: 'HARAM BOYZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLS.png',
+              videos: ['VideoLS.mp4','VideoLS2.mp4','VideoLS3.mp4','VideoLS4.mp4'],
+              description: 'Strain Disponible : \n Mandarina 🍊⛽️ \n Key Lime Pie 🍋‍🟩🥤 \n Forbidden Fruit 🍓🍉 \n Yellow Melon 🍈 \n Smash OG 💦⛽️ \n Tropi Lime 🍋‍🟩🏝️  \n\n Produit De Fou 😜 Qualité De Malade 💦🧊⛽️ Full Terps 🇺🇸 Gaz&Fruit ⛔️⛽️🍓🍊🍋‍🟩🍅🍑 Conservation D’expert Vous Savez Déjà 😘😘',
+              tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 280.00 },
+                { weight: '50g', price: 380.00 },
+                { weight: '100g', price: 700.00 },
+                            ]
+            }, */
+           /*  {
+              id: 'Fresh Frozen 🧊',
+              name: 'Fresh Frozen 🧊',
+              farm: 'LA SOURCE FARMS 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLSF.png',
+              videos: ['VideoLSF.mov','VideoLSF2.mov','VideoLSF3.mov','VideoLSF4.mov','VideoLSF5.mov'],
+              description: 'Strain Disponible : \n TangieBert 🍊 \n Tangerine Power 🍊🥊 \n Lemonchelle 🍋‍🟩🍋 \n 26mm x 24K 🏆 \n Fruity Flambes 🍇🍓🍌 \n Sugar Candy 🍭 \n Candy Lime 🍭🍋‍🟩 \n\n Full Saveur 🍇🍓🍌🥊 Farm Connu Produit De Qualité ✅ Good Price Odeur Goût Texturé Puissant  🏆🔞🥇🧊  Quantité Dispo J’arrange Si Plus 🏆🏆🏆',
+              tarifs: [
+                { weight: '5g', price: 60.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 230.00 },
+                { weight: '50g', price: 370.00 },
+                { weight: '100g', price: 650.00 },
+                            ]
+            }, */
+            {
+              id: 'Essence De Fruit 🍌🍓⛽️',
+              name: 'Essence De Fruit 🍌🍓⛽️',
+              farm: 'HARAM BOYZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductES.png',
+              video: 'VideoES.mp4',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Real Frozen Premium🧊⭐️ Odeur De Zinzin Terps De Zinzin 💫💫💫💫Qualité USA 🇺🇸 ⭐️⭐️⭐️ NE PAS CONFONDRE AVEC FROZEN NORMAL ⚠️',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 320.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 950.00 },
+                            ]
+            },
+            {
+              id: 'Arc En Sucre 🌈',
+              name: 'Arc En Sucre 🌈',
+              farm: 'HARAM BOYZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductAC.png',
+              video: 'VideoAC.mp4',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Real Frozen Premium🧊⭐️ Odeur De Zinzin Terps De Zinzin 💫💫💫💫Qualité USA 🇺🇸 ⭐️⭐️⭐️ NE PAS CONFONDRE AVEC FROZEN NORMAL ⚠️',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 320.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 950.00 },
+                            ]
+            },
+            {
+              id: 'Pink Certz 🍦🍭',
+              name: 'Pink Certz 🍦🍭',
+              farm: 'HARAM BOYZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductPC.png',
+              video: 'VideoPC.mp4',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Real Frozen Premium🧊⭐️ Odeur De Zinzin Terps De Zinzin 💫💫💫💫Qualité USA 🇺🇸 ⭐️⭐️⭐️ NE PAS CONFONDRE AVEC FROZEN NORMAL ⚠️',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 320.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 950.00 },
+                            ]
+            },
+            {
+              id: 'Cerise Noire 🍒🔞',
+              name: 'Cerise Noire 🍒🔞',
+              farm: 'PACO FARMZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductCN.png',
+              video: 'VideoCN.mp4',
+              description: 'Produit Full Handmade 🧤Travail au Gants 🇲🇦 Qualité Aspect Texture Odeur Terps De Fdp 😱😱🇺🇸 Meilleur Hash Du Moment 🔥🔥',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 900.00 },
+                            ]
+            },
+            {
+              id: 'Anazookies 🍍',
+              name: 'Anazookies 🍍',
+              farm: 'PACO FARMZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductAZ.png',
+              video: 'VideoAZ.mp4',
+              description: 'Produit Full Handmade 🧤Travail au Gants 🇲🇦 Qualité Aspect Texture Odeur Terps De Fdp 😱😱🇺🇸 Meilleur Hash Du Moment 🔥🔥',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 900.00 },
+                            ]
+            },
+           /*  {
+              id: 'Lem Mandarina 🍋🍊',
+              name: 'Lem Mandarina 🍋🍊',
+              farm: 'PACO FARMZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLLM.png',
+              video: 'VideoLLM.mp4',
+              description: 'Produit Full Handmade 🧤Travail au Gants 🇲🇦 Qualité Aspect Texture Odeur Terps De Fdp 😱😱🇺🇸 Meilleur Hash Du Moment 🔥🔥',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 900.00 },
+                            ]
+            }, */
+            /*  {
+              id: 'Fresh Frozen Premium 🧊',
+              name: 'Fresh Frozen Premium 🧊',
+              farm: 'WEST COAST 🇺🇸',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductW.jpg',
+              video: 'VideoW.mp4',
+              description: 'Strain Disponible :Plates 50g 🏆 \n ✅ KushMintz 🍵 \n ✅ RS11 🇺🇸 \n ✅ Frozen Banana 🍌 ',
+              tarifs: [
+                { weight: '3g', price: 80.00 },
+                { weight: '5g', price: 120.00 },
+                { weight: '10g', price: 210.00 },
+                { weight: '50g', price: 800.00 },
+                { weight: '100g', price: 1500.00 },
+              ]
+            }, */
+             /* {
+              id: 'Cherry Cake x Orange Punch 🍊',
+              name: 'Cherry Cake x Orange Punch 🍊',
+              farm: 'SECRET FARMERZ 🔮',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductCCO.png',
+              video: 'VideoCCO.mov',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Real Frozen 🧊⭐️ Odeur De Zinzin Terps De Zinzin 🧠🧠🤯🤯',
+              tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 130.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 450.00 },
+              ]
+            }, */
+           /*   {
+              id: 'Mroroccan Peach',
+              name: 'Mroroccan Peach 🍑',
+              farm: 'SECRET FARMERZ 🔮',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductODV.png',
+              video: 'VideoODV.mov',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Real Frozen 🧊⭐️ Odeur De Zinzin Terps De Zinzin 🧠🧠🤯🤯',
+              tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 130.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 450.00 },
+              ]
+            },
+             {
+              id: 'Muel Fuel x Tropcherry 🍒⛽️',
+              name: 'Muel Fuel x Tropcherry 🍒⛽️',
+              farm: 'SECRET FARMERZ 🔮',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductODV.png',
+              video: 'VideoODV.mov',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Real Frozen 🧊⭐️ Odeur De Zinzin Terps De Zinzin 🧠🧠🤯🤯',
+              tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 130.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 450.00 },
+              ]
+            }, */
+            /*  {
+              id: 'Tropical ODV 🥭',
+              name: 'Tropical ODV 🥭',
+              farm: 'SECRET FARMERZ 🔮',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductODV.png',
+              video: 'VideoODV.mov',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Real Frozen 🧊⭐️ Odeur De Zinzin Terps De Zinzin 🧠🧠🤯🤯',
+              tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 130.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 450.00 },
+              ]
+            }, */
+            /*  {
+              id: 'ICC x Runtz 🍦🍭',
+              name: 'ICC x Runtz 🍦🍭',
+              farm: 'SECRET FARMERZ 🔮',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductIR.png',
+              video: 'VideoIR.mov',
+              description: 'Produit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Real Frozen 🧊⭐️ Odeur De Zinzin Terps De Zinzin 🧠🧠🤯🤯',
+                tarifs: [
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 130.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 450.00 },
+              ]
+            }, */
+            /*  {
+              id: 'Yellow Melon',
+              name: 'Yellow Melon',
+              farm: '👨‍🌾 HaramBoyz 👨‍🌾',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductYM.png',
+              video: 'VideoYM.mov',
+              description: '',
+              tarifs: [
+                { weight: '3g', price: 50.00 },
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 380.00 },
+                { weight: '100g', price: 700.00 },
+              ]
+            },
+             {
+              id: 'Tropy Lime',
+              name: 'Tropy Lime',
+              farm: '👨‍🌾 HaramBoyz 👨‍🌾',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductTL.png',
+              video: 'VideoTL.mov',
+              description: '',
+              tarifs: [
+                { weight: '3g', price: 50.00 },
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 380.00 },
+                { weight: '100g', price: 700.00 },
+              ]
+            },
+             {
+              id: 'Mandarina 🍊',
+              name: 'Mandarina 🍊',
+              farm: '👨‍🌾 HaramBoyz 👨‍🌾',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductMD.png',
+              video: 'VideoMD.mov',
+              description: '',
+              tarifs: [
+                { weight: '3g', price: 50.00 },
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 380.00 },
+                { weight: '100g', price: 700.00 },
+              ]
+            },
+             {
+              id: 'KayLinePay 💳',
+              name: 'KayLinePay 💳',
+              farm: '👨‍🌾 HaramBoyz 👨‍🌾',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductKL.png',
+              video: 'VideoKL.mov',
+              description: '',
+              tarifs: [
+                { weight: '3g', price: 50.00 },
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 380.00 },
+                { weight: '100g', price: 700.00 },
+              ]
+            },
+             {
+              id: 'ForbiddenFruit 🍎',
+              name: 'ForbiddenFruit 🍎',
+              farm: '👨‍🌾 HaramBoyz 👨‍🌾',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductFF.png',
+              video: 'VideoFF.mov',
+              description: '',
+              tarifs: [
+                { weight: '3g', price: 50.00 },
+                { weight: '5g', price: 70.00 },
+                { weight: '10g', price: 120.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 380.00 },
+                { weight: '100g', price: 700.00 },
+              ]
+            }, */
+            /*  {
+              id: 'Diez Lemon 🍋⛽️',
+              name: 'Diez Lemon 🍋⛽️',
+              farm: 'PACO FARMZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductDL.png',
+              video: 'VideoDL.mp4',
+              description: 'Produit Full Handmade 🧤Travail au Gants 🇲🇦 Qualité Aspect Texture Odeur Terps De Fdp 😱😱🇺🇸 Meilleur Hash Du Moment 🔥🔥',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 900.00 },
+                            ]
+            }, */
+          /*    {
+              id: 'Jardin Fruit 🍑🍇🍒🍋',
+              name: 'Jardin Fruit 🍑🍇🍒🍋',
+              farm: 'PACO FARMZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductJF.png',
+              video: 'VideoJF.mp4',
+              description: 'Produit Full Handmade 🧤Travail au Gants 🇲🇦 Qualité Aspect Texture Odeur Terps De Fdp 😱😱🇺🇸 Meilleur Hash Du Moment 🔥🔥',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 900.00 },
+                            ]
+            }, */
+            /*  {
+              id: 'AnaZookies 🍍🍪',
+              name: 'AnaZookies 🍍🍪',
+              farm: 'PACO FARMZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductAZ.png',
+              video: 'VideoAZ.mp4',
+              description: 'Produit Full Handmade 🧤Travail au Gants 🇲🇦 Qualité Aspect Texture Odeur Terps De Fdp 😱😱🇺🇸 Meilleur Hash Du Moment 🔥🔥',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 900.00 },
+                            ]
+            }, */
+             {
+              id: 'GMO ⛽️',
+              name: 'GMO ⛽️',
+              farm: 'PACO FARMZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductGMO.png',
+              video: 'VideoGMO.mp4',
+              description: 'Produit Full Handmade 🧤Travail au Gants 🇲🇦 Qualité Aspect Texture Odeur Terps De Fdp 😱😱🇺🇸 Meilleur Hash Du Moment 🔥🔥',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 900.00 },
+                            ]
+            },
+             /* {
+              id: 'Lem Mandarina 🍋🍊',
+              name: 'Lem Mandarina 🍋🍊',
+              farm: 'PACO FARMZ 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLM.png',
+              video: 'VideoLM.mp4',
+              description: 'Produit Full Handmade 🧤Travail au Gants 🇲🇦 Qualité Aspect Texture Odeur Terps De Fdp 😱😱🇺🇸 Meilleur Hash Du Moment 🔥🔥',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+                { weight: '100g', price: 900.00 },
+                            ]
+            }, */
+             /* {
+              id: 'White Walker 💎❄️',
+              name: 'White Walker 💎❄️',
+              farm: 'By EXOTICS ❄️',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductWW.jpg',
+              video: 'VideoWW.mov',
+              videos: ['VideoWW.mov','VideoWW2.mov'],
+              description: 'Fresh Frozen Premium 💎🧊 \n\n Pur Produit Des USA 🇺🇸 Fresh Frozen Full Melt Full Terps 🇺🇸🍯 Pour Les Adeptes De La Fume Forte 🌡️🫁 Produit De Folie 🤯🧠 Très Limité 💥💥',
+              tarifs: [
+                { weight: '1g', price: 30.00 },
+                { weight: '3g', price: 90.00 },
+                { weight: '5g', price: 120.00 },
+                { weight: '10g', price: 220.00 },
+                { weight: '20g', price: 420.00 },
+                            ]
+            }, */
+             /* {
+              id: 'Blue Cookies 🔵🍪',
+              name: 'Blue Cookies 🔵🍪',
+              farm: 'FEDERALSIFT RESERVE 🇺🇸⭐️',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductBC.png',
+              video: 'VideoBC.mp4',
+              description: 'Fresh Frozen Premium 💎🧊 \n\n Pur Produit 🇺🇸 Terps De Folie 🥇💥🧙🏼 Full Melt 🍯 Pour Les Gros Pecs 🫁 Qui Aime Les Produit Bien Fort 🌡️ Le Prix C’est Cadeau 🎁',
+              tarifs: [
+               { weight: '5g', price: 100.00 },
+                { weight: '10g', price: 180.00 },
+                { weight: '25g', price: 370.00 },
+                { weight: '50g', price: 750.00 },
+                { weight: '100g', price: 1400.00 },
+              ]
+            }, */
+            /*  {
+              id: 'GrapeGas x Runtz🍇🍭',
+              name: 'GrapeGas x Runtz🍇🍭',
+              farm: 'MORROCCAN REFINERY 🌪️🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductGGR.jpg',
+              video: 'VideoGGR.mov',
+              description: 'Fresh Frozen Premium 💎🧊 \n\n Totale Exclu 💎💎🌈 Produit De Haute Qualité 🌡️🧊 Glassy Sur La Video 🔬 Terps De Malade Goût Odeur De Cali 10000 🇺🇸',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 280.00 },
+                { weight: '50g', price: 450.00 },
+              ]
+            }, */
+
+            
+          ]
+        },
+          {
+          id: 'PREMIUM',
+          name: 'TOP DRY 👩‍🌾',
+          image: '',
+          badgeText: '2 produits',
+          products: [
+           /*  {
+              id: 'Runtz',
+              name: 'Runtz 🍭',
+              farm: 'HASH FORCE ONE 🇺🇸 ',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductPD.png',
+              video: 'VideoPD.mp4',
+              description: 'Top Qualité 🏆 Plaque de 50g 🏆',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '10g', price: 170.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 650.00 },
+                { weight: '100g', price: 1200.00 },
+              ]
+            }, */
+              ]
+        },
+         {
+          id: 'STATIC_2',
+          name: '2️⃣ Double Static 🧤',
+          image: '',
+          badgeText: '1 produit',
+          products: [
+           /*  {
+              id: 'Watermelon x Zkitllez 🍉',
+              name: 'Watermelon x Zkitllez 🍉',
+              farm: 'TERPS FARM 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductWZ.png',
+              video: 'VideoWZ.mov',
+              description: 'Produit Au Top Terps & Odeur De Fou Aspect Réal Static ⚡️⚡️🧤🧤',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+              ]
+            }, */
+            {
+              id: 'Cherry Banana 🍒🍌',
+              name: 'Cherry Banana 🍒🍌',
+              farm: 'TERPS FARM 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductCB.png',
+              video: 'VideoCB.mov',
+              description: 'Produit Au Top Terps & Odeur De Fou Aspect Réal Static ⚡️⚡️🧤🧤',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 150.00 },
+                { weight: '25g', price: 300.00 },
+                { weight: '50g', price: 500.00 },
+              ]
+            },
+           /*  {
+              id: 'Grace Gas 🍇⛽️',
+              name: 'Grace Gas 🍇⛽️',
+              farm: 'ROYAL RIF 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductGGG.png',
+              video: 'VideoGG.mp4',
+              description: 'Goût & Terps Excellent Bien Gazyyy ⛽️ Vrai Double Static 🧤 Du Feu Produit Certifié ⭐️ Haute Qualité 💎',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '25g', price: 330.00 },
+                { weight: '50g', price: 580.00 },
+                { weight: '100g', price: 950.00 },
+              ]
+            }, */
+           /*  {
+              id: 'Peach Tsunami 🍑🌊',
+              name: 'Peach Tsunami 🍑🌊',
+              farm: 'SECRET FARMERZ 🔮',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductPT.png',
+              video: 'VideoPT.mov',
+              description: 'Static Sift Premium ⚡️⭐️ \n\nProduit Full Terps 🇺🇸🍒🥭 Fort en THC 🧪  Static Sift ⚡️🧊⭐️ Odeur De Zinzin Goût Terpy A Mort 🤠🤠⭐️🔞',
+              tarifs: [
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '25g', price: 350.00 },
+              ]
+            }, */
+            /* {
+              id: 'FRANCIACORTA 🍷⛽️',
+              name: 'FRANCIACORTA 🍷⛽️',
+              farm: 'MOUNTAIN GIANTS X OASIS 51 ⛰️🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductFA.png',
+              video: 'VideoFA.mov',
+              description: 'Plasma Static ⚡️ \n\n Parmis Les Meilleures Ferme  🇲🇦 \n Variété De Zinzin 🧠🤯 \n Full Terps Full Gazyy ⚡️🍑🍋⛽️',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '25g', price: 300.00 },
+              ]
+            },
+            {
+              id: 'FRUITZER 🍇🥭',
+              name: 'FRUITZER 🍇🥭',
+              farm: 'MOUNTAIN GIANTS X OASIS 51 ⛰️🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductF.png',
+              video: 'VideoF.mov',
+              description: 'Plasma Static ⚡️ \n\n Parmis Les Meilleures Ferme  🇲🇦 \n Variété De Zinzin 🧠🤯 \n Full Terps Full Gazyy ⚡️🍑🍋⛽️',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '25g', price: 300.00 },
+              ]
+            }, */
+           /*  {
+              id: 'Grape Gas ⛽️🍇',
+              name: 'Grape Gas ⛽️🍇',
+              farm: 'NO LIMIT FARMZ 🇲🇦🇺🇸',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductGG.png',
+              videos:['VideoGG.mov','VideoGG2.mov'],
+              description: 'Plasma Static ⚡️ \n\n Produit Au Top 💎 \n Full Terps Full Gaz ⛽️🇺🇸',
+              tarifs: [
+                { weight: '5g', price: 80.00 },
+                { weight: '10g', price: 140.00 },
+                { weight: '25g', price: 270.00 },
+                { weight: '50g', price: 450.00 },
+              ]
+            }, */
+           /*  {
+              id: 'Forbidden x Calippo 🍓🍬',
+              name: 'Forbidden x Calippo 🍓🍬',
+              farm: 'Hamdullah Farmz 🇺🇸🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductFC.png',
+              video: 'VideoFC.mov',
+              description: 'Plasma Static ⚡️ \n\n Farm Au Top 👌 Produit A Base De Graine De Cali 🇺🇸 Goût Incroyavle 🤯🤯 Odeur Puissante de Cali 🌉🌉🌉',
+              tarifs: [
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 550.00 },
+                { weight: '100g', price: 1000.00 },
+              ]
+            }, */
+           /*  {
+              id: '4Fruitz 🍓🥝🍒🍋',
+              name: '4Fruitz 🍓🥝🍒🍋',
+              farm: 'MOUNTAINS GIANT x OASIS 51 🇲🇦🌎',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'Product4.png',
+              video: 'Video4.mov',
+              description: 'Collab MG x Oasis 51 🇲🇦 2 Strains De Folie 🇺🇸 Qualité Phénoménale 🧠 Vrai Plasma Static Full Terps 🍌🍑🍒🍋⛽️ Quantité Limite Que Détail 📰📰',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '20g', price: 300.00 },
+              ]
+            }, 
+            {
+              id: 'RottenPear 🍐⛽️',
+              name: 'RottenPear 🍐⛽️',
+              farm: 'MOUNTAINS GIANT x OASIS 51 🇲🇦🌎',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductRP.png',
+              video: 'VideoRP.mov',
+              description: 'Collab MG x Oasis 51 🇲🇦 2 Strains De Folie 🇺🇸 Qualité Phénoménale 🧠 Vrai Plasma Static Full Terps 🍌🍑🍒🍋⛽️ Quantité Limite Que Détail 📰📰',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '20g', price: 300.00 },
+              ]
+            },  */
+            /* {
+              id: 'Grape Gas 🦍',
+              name: 'Grape Gas ⛽',
+              farm: 'Hamdullah Farmz 🇺🇸🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductGrap.png',
+              video: 'VideoGrap.mp4',
+              description: 'New Farm Qui Fait Parler D’elle 🇲🇦 Full Seeds 🇺🇸 Qualité Premium 😱😱 Goût Visuel Texture De Taré 🥶  🧪 Pour Les Gros Poumons 🫁',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '25g', price: 300.00 },
+              ]
+            },
+            {
+              id: 'Tarzamania 🦍',
+              name: 'Tarzamania 🦍',
+              farm: 'Hamdullah Farmz 🇺🇸🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductTar.png',
+              video: 'VideoTar.mp4',
+              description: 'New Farm Qui Fait Parler D’elle 🇲🇦 Full Seeds 🇺🇸 Qualité Premium 😱😱 Goût Visuel Texture De Taré 🥶  🧪 Pour Les Gros Poumons 🫁',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '25g', price: 300.00 },
+              ]
+            }, */
+            /* {
+              id: 'South Park Chem 🍋‍🟩🥤',
+              name: 'South Park Chem 🍋‍🟩🥤',
+              farm: 'TRAFICANTE FARMLAND 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductSP.png',
+              video: 'VideoSP.mov',
+              videos:['VideoSP1.mov','VideoSP2.mov','VideoSP3.mov'],
+              description: 'Plates 50g \n\n Ferme Connue 🇲🇦 Produit Pépite Bête De Variété+Terps Texture De Fou 🌪️🍬 Qualité Qui Parle Delle Même Pas Besoin De Vous Présenter 🥇🥇Blanc De Blanc La Folie Extrême 💨💨⛽️⛽️Prix Arranger De Tare Vu La Qualité Stratosphérique 🪐🪐',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '20g', price: 300.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 600.00 },
+                { weight: '100g', price: 1050.00 }
+              ]
+            }, */
+            /* {
+              id: 'Sunset Sherbet 🎇💥💨',
+              name: 'Sunset Sherbet 🎇💥💨',
+              farm: 'TRAFICANTE FARMLAND 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductSS.png',
+              video: 'VideoSS.mov',
+              videos:['VideoSS1.mov','VideoSS2.mov','VideoSS3.mov'],
+              description: 'Plates 50g \n\n Ferme Connue 🇲🇦 Produit Pépite Bête De Variété+Terps Texture De Fou 🌪️🍬 Qualité Qui Parle Delle Même Pas Besoin De Vous Présenter 🥇🥇Blanc De Blanc La Folie Extrême 💨💨⛽️⛽️Prix Arranger De Tare Vu La Qualité Stratosphérique 🪐🪐',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '20g', price: 300.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 600.00 },
+                { weight: '100g', price: 1050.00 }
+              ]
+            }, */
+            /* {
+              id: 'Fatso x Spritzer 💎⛽️🍬',
+              name: 'Fatso x Spritzer 💎⛽️🍬',
+              farm: 'TRAFICANTE FARMLAND 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductFS.png',
+              video: 'VideoFS.mov',
+              videos:['VideoFS1.mov','VideoFS2.mov','VideoFS3.mov'],
+              description: 'Plates 50g \n\n Ferme Connue 🇲🇦 Produit Pépite Bête De Variété+Terps Texture De Fou 🌪️🍬 Qualité Qui Parle Delle Même Pas Besoin De Vous Présenter 🥇🥇Blanc De Blanc La Folie Extrême 💨💨⛽️⛽️Prix Arranger De Tare Vu La Qualité Stratosphérique 🪐🪐',
+              tarifs: [
+                { weight: '3g', price: 60.00 },
+                { weight: '5g', price: 90.00 },
+                { weight: '10g', price: 160.00 },
+                { weight: '20g', price: 300.00 },
+                { weight: '25g', price: 350.00 },
+                { weight: '50g', price: 600.00 },
+                { weight: '100g', price: 1050.00 }
+              ]
+            } */
+          ]
+        },
+           /*   {
+              id: 'Pinneapple 🍍',
+              name: 'Pinneapple 🍍',
+              farm: 'TOP DRY CTNG 🇲🇦 ',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductP.png',
+              videos: ['VideoP.mov','VideoP1.mov'],
+              description: 'Top Qualité 🏆 Bien Dur Et Cassant 💥 Goût Bien Présent Rapport Qualité Prix C’est Cadeau 🎁',
+              tarifs: [
+                { weight: '100g', price: 320.00 },
+                { weight: '500g', price: 1400.00 },
+               { weight: '1Kg', price: 2600.00 },
+              ]
+            }, */
+           /*  {
+              id: 'Punch Breath 🥊🧄',
+              name: 'Punch Breath 🥊🧄',
+              farm: 'GAZ FRUIT 73U 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductPB.png',
+              videos: ['VideoPB.mov','VideoPB2.mov'],
+              description: 'Drysift Premium by Gazfruit 🇲🇦 Top Qualité Goût Très Présent Très Bonne Résine 🤯👅 Pour Les Petit Budgets Qui Cherche De La Qualidad 💎🌡️',
+              tarifs: [
+               { weight: '5g', price: 50.00 },
+               { weight: '10g', price: 90.00 },
+               { weight: '25g', price: 170.00 },
+               { weight: '50g', price: 220.00 },
+              ]
+            }, */
+            /* {
+              id: 'Strawberry Pie 🍓🍒',
+              name: 'Strawberry Pie 🍓🍒',
+              farm: 'DRYSIFT 120U 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductSPP.png',
+              video: 'VideoSPP.mov',
+              description: 'Top Qualité Odeur Goût Texture Curing Au Top Du Top 🔥🇲🇦 Rapport Qualité Prix Parfait Pour Bosser Limite Qualité Frozen 🧊 Quantité Limite ⌛️',
+              tarifs: [
+               { weight: '100g', price: 350.00 },
+               { weight: '200g', price: 650.00 },
+               { weight: '500g', price: 1500.00 },
+               { weight: '1Kg', price: 2800.00 },
+              ]
+            }, */
+            /* {
+              id: 'Coche Runtz 🍭🍬',
+              name: 'Coche Runtz 🍭🍬',
+              farm: 'STICKY FINGERS 73U 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductHB.png',
+              video: 'VideoHB.mov',
+              description: 'Produit 100% 🇲🇦 Full Seeds 🇺🇸 Rapport Qualite Prix 😱 Premium Quality Certified⭐️Goût Odeur Texture 💥💥Quantité Limite ⏳⌛️',
+              tarifs: [
+               { weight: '5g', price: 50.00 },
+               { weight: '10g', price: 90.00 },
+               { weight: '25g', price: 200.00 },
+               { weight: '50g', price: 320.00 },
+              ]
+            },
+            {
+              id: 'Electic Lemonade ⚡️🍋',
+              name: 'Electic Lemonade ⚡️🍋',
+              farm: 'STICKY FINGERS 73U 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductEL.png',
+              video: 'VideoEL.mov',
+              description: 'Produit 100% 🇲🇦 Full Seeds 🇺🇸 Rapport Qualite Prix 😱 Premium Quality Certified⭐️Goût Odeur Texture 💥💥Quantité Limite ⏳⌛️',
+              tarifs: [
+               { weight: '5g', price: 50.00 },
+               { weight: '10g', price: 90.00 },
+               { weight: '25g', price: 200.00 },
+               { weight: '50g', price: 320.00 },
+              ]
+            },
+            {
+              id: 'Super Bowl ⚾️',
+              name: 'Super Bowl ⚾️',
+              farm: 'STICKY FINGERS 73U 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductSB.png',
+              video: 'VideoSB.mov',
+              description: 'Produit 100% 🇲🇦 Full Seeds 🇺🇸 Rapport Qualite Prix 😱 Premium Quality Certified⭐️Goût Odeur Texture 💥💥Quantité Limite ⏳⌛️',
+              tarifs: [
+               { weight: '5g', price: 50.00 },
+               { weight: '10g', price: 90.00 },
+               { weight: '25g', price: 200.00 },
+               { weight: '50g', price: 320.00 },
+              ]
+            }, */
+            /* {
+              id: 'Prickly Pearlz 🍇',
+              name: 'Prickly Pearlz 🍇',
+              farm: 'MOUNTAIN GIANT x ONE PIECE FARM ☠️🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLR.jpg',
+              video: 'VideoPP.mov',
+              description: 'Farm Reconnu + Collab One Pièce 🇲🇦☠️ Best Quality Vous Trouverez Pas Mieux Ailleurs 🏆 Goût Bien Fort 🌡️Qualité Frozen Texture Conservation 🇺🇸🧊',
+              tarifs: [
+               { weight: '5g', price: 50.00 },
+               { weight: '10g', price: 80.00 },
+               { weight: '25g', price: 150.00 },
+               { weight: '50g', price: 200.00 },
+               { weight: '100g', price: 360.00 },
+               { weight: '500g', price: 1600.00 },
+               { weight: '1Kg', price: 2900.00 },
+              ]
+            }, */
+            /* {
+              id: 'Lemon Rain 🍋',
+              name: 'Lemon Rain 🍋',
+              farm: 'MOUNTAIN GIANT x ONE PIECE FARM ☠️🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLR.jpg',
+              video: 'VideoLR.mov',
+              description: 'Farm Reconnu + Collab One Pièce 🇲🇦☠️ Best Quality Vous Trouverez Pas Mieux Ailleurs 🏆 Goût Bien Fort 🌡️Qualité Frozen Texture Conservation 🇺🇸🧊',
+              tarifs: [
+               { weight: '5g', price: 50.00 },
+               { weight: '10g', price: 80.00 },
+               { weight: '25g', price: 150.00 },
+               { weight: '50g', price: 200.00 },
+               { weight: '100g', price: 360.00 },
+               { weight: '500g', price: 1600.00 },
+               { weight: '1Kg', price: 2900.00 },
+              ]
+            }, */
+            /* {
+              id: 'Smash Meloncini 🍈🍋‍🟩',
+              name: 'Smash Meloncini 🍈🍋‍🟩',
+              farm: 'BONNE MAMAN 120U 🇲🇦',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductSM.png',
+              videos: ['VideoSM.mov','VideoSM2.mov'],
+              description: 'De Retour Bonne Maman 🇲🇦 Nouvel Variété 💨🪐🍈 Goût Texture Bien Dur Et Petant 💥 Pour Les Petit Budget 💶 Top Quaite ⭐️',
+              tarifs: [
+               { weight: '5g', price: 50.00 },
+               { weight: '10g', price: 90.00 },
+               { weight: '25g', price: 170.00 },
+               { weight: '50g', price: 280.00 },
+              ]
+            }, */
+            /* {
+              id: 'Candy Fruit 🍑🍌🍬',
+              name: 'Candy Fruit 🍑🍌🍬',
+              farm: '👨‍🌾 TOP DRY 120u 👨‍🌾',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductCF.png',
+              video: 'VideoCF.mp4',
+              description: '',
+              tarifs: [
+                { weight: '50g', price: 200.00 },
+                { weight: '100g', price: 360.00 },
+                { weight: '500g', price: 1650.00 },
+                { weight: '1K', price: 2900.00 },
+              ]
+            }, */
+            /* {
+              id: 'Sherbidden 🍓🎇',
+              name: 'Sherbidden 🍓🎇',
+              farm: '👨‍🌾 DR CALI 73u 👨‍🌾',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductSH.png',
+              video: 'VideoSH.mov',
+              description: '',
+              tarifs: [
+                { weight: '50g', price: 180.00 },
+                { weight: '100g', price: 300.00 },
+                { weight: '500g', price: 1550.00 },
+                { weight: '1K', price: 2800.00 },
+              ]
+            }, */
+        {
+          id: 'STATIC_1',
+          name: 'STATIC USA 🇺🇸',
+          image: '',
+          badgeText: '1 produit',
+          products: [
+           /*  {
+              id: 'Orange Cream Pop 🍊🍦',
+              name: 'Orange Cream Pop 🍊🍦',
+              farm: 'BAKHOUR BASHA 🫖⚡️',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductOC.png',
+              video: 'VideoOC.mp4',
+              description: 'Produit Certifié Tout Droit Des USA 🇺🇸 Qualité De Malade Terps Odeur Des Ténèbres 🤯🗽',
+              tarifs: [
+                { weight: '2g', price: 60.00 },
+                { weight: '3g', price: 90.00 },
+                { weight: '5g', price: 140.00 },
+                { weight: '10g', price: 270.00 },
+              ]
+            },
+            {
+              id: 'Weeding Cake 🍰',
+              name: 'Weeding Cake 🍰',
+              farm: 'BAKHOUR BASHA 🫖⚡️',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductWC.png',
+              video: 'VideoWC.mp4',
+              description: 'Produit Certifié Tout Droit Des USA 🇺🇸 Qualité De Malade Terps Odeur Des Ténèbres 🤯🗽',
+              tarifs: [
+                { weight: '2g', price: 60.00 },
+                { weight: '3g', price: 90.00 },
+                { weight: '5g', price: 140.00 },
+                { weight: '10g', price: 270.00 },
+              ]
+            }, */
+           /*  {
+              id: 'Papaya x Zangria 🥭🥤',
+              name: 'Papaya x Zangria 🥭🥤',
+              farm: 'Wizard Treez x Golden Warriors 🇺🇸',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductPZ.png',
+              video: 'VideoPZ.mov',
+              description: 'Static Sift Whole Plante Full Melt 🍯🧤\n Collab Wizard Treez x Golden Head Warriors 🇺🇸 Produit Des Ténèbres 🔥Parmis Les Meilleurs Hash Du Monde 🌍 2 Strains De Folie Full MELT 🍯🍯Tu Pete Ta Tête 🤯🤯🧠',
+              tarifs: [
+                { weight: '1g', price: 40.00 },
+                { weight: '5g', price: 200.00 },
+                { weight: '10g', price: 340.00 },
+              ]
+            }, */
+            /* {
+              id: 'Limelight 🍋‍🟩☀️',
+              name: 'Limelight 🍋‍🟩☀️',
+              farm: 'Wizard Treez x Golden Warriors 🇺🇸',
+              promoEligible: false,
+              type: 'Hash',
+              image: 'ProductLL.png',
+              video: 'VideoLL.mov',
+              description: 'Static Sift Whole Plante Full Melt 🍯🧤\n Collab Wizard Treez x Golden Head Warriors 🇺🇸 Produit Des Ténèbres 🔥Parmis Les Meilleurs Hash Du Monde 🌍 2 Strains De Folie Full MELT 🍯🍯Tu Pete Ta Tête 🤯🤯🧠',
+              tarifs: [
+                { weight: '1g', price: 40.00 },
+                { weight: '5g', price: 200.00 },
+                { weight: '10g', price: 340.00 },
+              ]
+            }, */
+          ]
+        },
+        {
+          id: 'WPFF',
+          name: 'WPFF 💎',
+          image: '',
+          badgeText: '1 produit',
+          products: [
+            
+          ]
+        }
+      ]
+    },
+
   
 
-  ];
+ ];
 
  let allProducts = [];
  appData.forEach((category) => {
@@ -135,6 +1177,93 @@ document.addEventListener("DOMContentLoaded", async function () {
  const contactUrl = "https://t.me/LuffyIsBackVip";
  const reviewApiBase = String(window.REVIEW_API_BASE || "").replace(/\/$/, "");
  const reviewApiUrl = reviewApiBase ? reviewApiBase + "/api/reviews" : "/api/reviews";
+
+
+ // Les réponses ne sont jamais intégrées dans le JavaScript.
+ const human = document.getElementById("human-check");
+ const humanImage = document.getElementById("human-image");
+ const humanQuestion = document.getElementById("human-question");
+ const humanStatus = document.getElementById("human-status");
+ const humanSubmit = document.getElementById("human-submit");
+ const humanRefresh = document.getElementById("human-refresh");
+ const humanChoices = document.getElementById("human-choices");
+ const humanApi = String(window.CAPTCHA_API_BASE || "").replace(/\/$/, "");
+ let humanChallenge = null, humanAnswer = null, humanBusy = false, humanVerifiedUntil = 0;
+ let humanFocus = null, humanTimer = null;
+ const isHumanVerified = () => Date.now() < humanVerifiedUntil;
+ function humanSetBusy(value) {
+  humanBusy = value;
+  humanRefresh.disabled = value;
+  humanSubmit.disabled = value || !humanChallenge || humanAnswer === null;
+  humanChoices.querySelectorAll("button").forEach(b => b.disabled = value || !humanChallenge);
+ }
+ function closeHumanCheck() {
+  human.hidden = true;
+  clearInterval(humanTimer);
+  if (humanFocus?.isConnected) humanFocus.focus();
+ }
+ function finishHumanCheck(expiresIn) {
+  humanVerifiedUntil = Date.now() + Math.max(0,Number(expiresIn||0)-5)*1000;
+  closeHumanCheck();
+  try { tg.HapticFeedback?.notificationOccurred("success"); } catch (_) {}
+  const status = document.getElementById("review-send-status");
+  if (status) { status.className = "tiny ok"; status.textContent = "Vérification réussie. Tu peux envoyer ton avis."; }
+ }
+ async function humanRequest(path, payload) {
+  if (!tg.initData) throw new Error("Ouvre la mini-app depuis Telegram pour publier un avis.");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+   const response = await fetch(humanApi + "/api/captcha/" + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({init_data:tg.initData,...payload}), cache:"no-store",signal:controller.signal});
+   let data;
+   try { data = await response.json(); } catch (_) { throw new Error("API de vérification indisponible. Vérifie sa configuration."); }
+   if (!response.ok) throw new Error(data.error || "Vérification indisponible.");
+   return data;
+  } finally { clearTimeout(timer); }
+ }
+ function showHumanChallenge(data) {
+  if (data.verified === true) { finishHumanCheck(data.expires_in); return; }
+  if (!data.challenge_id || !data.image || !data.question) throw new Error("Défi invalide.");
+  humanChallenge = data.challenge_id;
+  humanAnswer = null;
+  humanQuestion.textContent = data.question;
+  document.getElementById("human-step-label").textContent = `ANTI-SPAM · ${data.step}/${data.total}`;
+  document.getElementById("human-progress-2").classList.toggle("on",data.step===2);
+  humanImage.src = data.image;
+  humanImage.hidden = false;
+  humanChoices.replaceChildren();
+  for(let n=1;n<=8;n++) {
+   const b = document.createElement("button"); b.type="button"; b.textContent=String(n); b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{if(humanBusy || !humanChallenge)return; humanAnswer=n; humanChoices.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); humanSubmit.disabled=false; haptic();});
+   humanChoices.appendChild(b);
+  }
+  clearInterval(humanTimer);
+  const deadline=Date.now()+Number(data.expires_in||180)*1000;
+  function tick(){const s=Math.max(0,Math.ceil((deadline-Date.now())/1000)); if(!s){humanChallenge=null;humanAnswer=null;humanSubmit.disabled=true;humanChoices.querySelectorAll("button").forEach(b=>b.disabled=true);humanStatus.textContent="Défi expiré. Demande une nouvelle image.";clearInterval(humanTimer);}else humanStatus.textContent=`Défi valable encore ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;}
+  tick(); humanTimer=setInterval(tick,1000);
+ }
+ function clearHumanChallenge(){clearInterval(humanTimer);humanChallenge=null;humanAnswer=null;humanImage.hidden=true;humanChoices.replaceChildren();humanSubmit.disabled=true;}
+ async function loadHumanChallenge(){
+  if(humanBusy)return;
+  clearHumanChallenge(); humanSetBusy(true);humanStatus.textContent="Création de la grille…";
+  try { const data=await humanRequest("challenge",{}); if(!human.hidden)showHumanChallenge(data); }
+  catch(e){humanStatus.textContent=e.name==="AbortError"?"Le serveur ne répond pas. Réessaie.":e.message;}
+  finally{humanSetBusy(false);}
+ }
+ function openHumanCheck(){
+  if(isHumanVerified())return;
+  humanFocus=document.activeElement;human.hidden=false;humanRefresh.focus();loadHumanChallenge();
+ }
+ humanRefresh.addEventListener("click",loadHumanChallenge);
+ document.getElementById("human-skip").addEventListener("click",closeHumanCheck);
+ humanSubmit.addEventListener("click",async()=>{
+  if(humanBusy||!humanChallenge||humanAnswer===null)return;
+  humanSetBusy(true);clearInterval(humanTimer);humanStatus.textContent="Vérification…";
+  try {const data=await humanRequest("verify",{challenge_id:humanChallenge,answer:String(humanAnswer)});if(!human.hidden)showHumanChallenge(data);}
+  catch(e){clearHumanChallenge();humanStatus.textContent=(e.name==="AbortError"?"Le serveur ne répond pas.":e.message)+" Appuie sur Nouveau défi.";try{tg.HapticFeedback?.notificationOccurred("error");}catch(_){} }
+  finally{humanSetBusy(false);}
+ });
+ human.addEventListener("keydown",e=>{if(e.key==="Escape")closeHumanCheck();if(e.key==="Tab"){const buttons=[...human.querySelectorAll("button:not(:disabled)")];if(!buttons.length)return;const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 
  function money(n) {
   return Number(n || 0).toFixed(2).replace(".00", "") + "€";
@@ -621,6 +1750,7 @@ document.addEventListener("DOMContentLoaded", async function () {
  }
 
  function sendReviewToTelegramPanel(payload) {
+  if (!isHumanVerified()) { openHumanCheck(); return false; }
   const status = document.getElementById("review-send-status");
   const messageInput = document.getElementById("review-message");
 
