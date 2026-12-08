@@ -39,7 +39,6 @@ document.addEventListener("DOMContentLoaded", function () {
               video: 'VideoBCC.mp4',
               description: 'FullTerps Odeur Top 🔥 Que Des Bonne Tête Compacte 🫐🫐 Top Price Top Quality 🥇',
               tarifs: [
-                { weight: '10g', price: 70.00 },
                 { weight: '25g', price: 150.00 },
                 { weight: '50g', price: 220.00 },
                 { weight: '100g', price: 420.00 }
@@ -55,7 +54,6 @@ document.addEventListener("DOMContentLoaded", function () {
               video: 'VideoTPC.mp4',
               description: 'Full Gaz Terps Odeur Terrible 💨⛽️🍒 Que Des Bonne Tête Compacte 🫐🫐 Top Price Top Quality 🥇',
               tarifs: [
-                { weight: '10g', price: 70.00 },
                 { weight: '25g', price: 150.00 },
                 { weight: '50g', price: 220.00 },
                 { weight: '100g', price: 420.00 }
