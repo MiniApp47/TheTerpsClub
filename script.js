@@ -24,6 +24,46 @@ document.addEventListener("DOMContentLoaded", function () {
       directToProducts: true,
       farms: [
         {
+          id: 'SPALI 🇺🇸🇪🇸',
+          name: 'SPALI 🇺🇸🇪🇸',
+          image: '',
+          badgeText: '2 produit',
+          products: [
+            {
+              id: 'Blueberry Cheesecake 🫐🧀',
+              name: 'Blueberry Cheesecake 🫐🧀',
+              farm: 'SPALI 🇺🇸🇪🇸',
+              promoEligible: false,
+              type: '🪴 Weed 🪴',
+              image: 'ProductBCC.png',
+              video: 'VideoBCC.mp4',
+              description: 'FullTerps Odeur Top 🔥 Que Des Bonne Tête Compacte 🫐🫐 Top Price Top Quality 🥇',
+              tarifs: [
+                { weight: '10g', price: 70.00 },
+                { weight: '25g', price: 150.00 },
+                { weight: '50g', price: 220.00 },
+                { weight: '100g', price: 420.00 }
+              ]
+            },
+            {
+              id: 'Tropicana Cherry ⛽️🍒',
+              name: 'Tropicana Cherry ⛽️🍒',
+              farm: 'SPALI 🇺🇸🇪🇸',
+              promoEligible: false,
+              type: '🪴 Weed 🪴',
+              image: 'ProductTPC.png',
+              video: 'VideoTPC.mp4',
+              description: 'Full Gaz Terps Odeur Terrible 💨⛽️🍒 Que Des Bonne Tête Compacte 🫐🫐 Top Price Top Quality 🥇',
+              tarifs: [
+                { weight: '10g', price: 70.00 },
+                { weight: '25g', price: 150.00 },
+                { weight: '50g', price: 220.00 },
+                { weight: '100g', price: 420.00 }
+              ]
+            }
+          ]
+        },
+        {
           id: 'CALI_USA',
           name: 'CALI TOP SHELF 🇺🇸',
           image: '',
